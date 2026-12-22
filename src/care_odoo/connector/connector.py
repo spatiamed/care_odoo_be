@@ -22,13 +22,12 @@ class OdooConnectionError(ValidationError):
 
 class OdooConnector:
     @classmethod
-    def call_api(cls, endpoint: str, data: dict, method: str = "POST", log_response: bool = True) -> dict:
+    def call_api(cls, endpoint: str, data: dict, method: str = "POST") -> dict:
         """Call a custom Odoo addon API endpoint.
 
         Args:
             endpoint: The API endpoint path (e.g. '/api/create_invoice')
             data: The data to send in the request body
-            log_response: No effect: response bodies are never logged. Kept for existing callers
 
         Returns:
             dict: The JSON response from the API

@@ -191,7 +191,7 @@ class OdooPaymentResource:
             ),
         ).model_dump()
 
-        logger.info("Sending %s to Odoo: %s", "payment", data["x_care_id"])
+        logger.info("Sending payment to Odoo: %s", data["x_care_id"])
 
         response = OdooConnector.call_api("api/account/move/payment", data)
         return response["payment"]["id"]
@@ -217,7 +217,7 @@ class OdooPaymentResource:
             reason=payment.status,
         ).model_dump()
 
-        logger.info("Sending %s to Odoo: %s", "payment cancellation", data["x_care_id"])
+        logger.info("Sending payment cancellation to Odoo: %s", data["x_care_id"])
 
         response = OdooConnector.call_api("api/account/move/payment/cancel", data)
         return response["payment"]["id"]
@@ -284,7 +284,7 @@ class OdooPaymentResource:
             ),
         ).model_dump()
 
-        logger.info("Sending %s to Odoo: %s", "credit payment", data["x_care_id"])
+        logger.info("Sending credit payment to Odoo: %s", data["x_care_id"])
 
         response = OdooConnector.call_api("api/account/move/payment", data)
         return response["payment"]["id"]

@@ -172,7 +172,7 @@ class OdooDeliveryOrderResource:
             ),
         ).model_dump()
 
-        logger.info("Sending %s to Odoo: %s", "delivery order", delivery_order_id)
+        logger.info("Sending delivery order to Odoo: %s", delivery_order_id)
 
         response = OdooConnector.call_api("api/account/move", data)
         grn_number = response.get("invoice", {}).get("grn_number")

@@ -5,6 +5,7 @@ import requests
 from django.test import SimpleTestCase
 from rest_framework.exceptions import ValidationError
 
+from care_odoo import tasks
 from care_odoo.connector.connector import OdooConnector
 from care_odoo.tests.test_connector import odoo_answer
 
@@ -49,3 +50,29 @@ class PrivateLogTests(SimpleTestCase):
         answer = odoo_answer()
         answer.json.side_effect = requests.exceptions.JSONDecodeError("Asha Example", "doc", 0)
         self.assert_private(self.logged(return_value=answer))
+
+
+class CleanupTaskPrivacyTests(SimpleTestCase):
+    """Celery logs what a task returns, and Odoo's answer to a clean-up names the patient."""
+
+    TASKS = (
+        ("payment_reconciliation.PaymentReconciliation", tasks.verify_payment_exists_or_cleanup),
+        ("invoice.Invoice", tasks.verify_invoice_exists_or_cleanup),
+    )
+
+    def test_neither_result_nor_logs_name_the_patient(self):
+        for model, task in self.TASKS:
+            for answer in ({"return_value": {"partner": "Asha Example"}}, {"side_effect": ValidationError("Asha Example")}):
+                with (
+                    self.subTest(model=model, answer=answer),
+                    mock.patch(f"care.emr.models.{model}") as records,
+                    mock.patch.object(tasks.OdooConnector, "call_api", **answer) as call_api,
+                    self.assertLogs("care_odoo.tasks", "DEBUG") as logs,
+                ):
+                    records.objects.filter.return_value.exists.return_value = False
+                    try:
+                        result = task.run("record-id")
+                    except ValidationError:
+                        result = None  # raised again so that Celery retries
+                    call_api.assert_called_once()
+                    self.assertNotIn("Asha Example", str(result) + "\n".join(logs.output))

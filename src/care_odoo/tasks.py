@@ -68,9 +68,9 @@ def verify_payment_exists_or_cleanup(self, payment_external_id: str) -> dict:
             reason="Care transaction rollback cleanup",
         ).model_dump()
 
-        logger.info("Sending %s to Odoo: %s", "payment cleanup", payment_external_id)
+        logger.info("Sending payment cleanup to Odoo: %s", payment_external_id)
 
-        response = OdooConnector.call_api("api/account/move/payment/cancel", data)
+        OdooConnector.call_api("api/account/move/payment/cancel", data)
 
         logger.info(
             "Successfully cleaned up payment %s from Odoo",
@@ -81,13 +81,13 @@ def verify_payment_exists_or_cleanup(self, payment_external_id: str) -> dict:
             "status": "success",
             "action": "cleanup",
             "message": f"Payment {payment_external_id} cleaned up from Odoo",
-            "odoo_response": response,
         }
     except Exception as e:
-        logger.exception(
+        # Odoo's message can name the patient, so only the kind of error is logged
+        logger.error(
             "Failed to cleanup payment %s from Odoo: %s",
             payment_external_id,
-            str(e),
+            type(e).__name__,
         )
         # Re-raise to trigger Celery retry
         raise
@@ -152,9 +152,9 @@ def verify_invoice_exists_or_cleanup(self, invoice_external_id: str) -> dict:
             reason="Care transaction rollback cleanup",
         ).model_dump()
 
-        logger.info("Sending %s to Odoo: %s", "invoice cleanup", invoice_external_id)
+        logger.info("Sending invoice cleanup to Odoo: %s", invoice_external_id)
 
-        response = OdooConnector.call_api("api/account/move/return", data)
+        OdooConnector.call_api("api/account/move/return", data)
 
         logger.info(
             "Successfully cleaned up invoice %s from Odoo",
@@ -165,13 +165,13 @@ def verify_invoice_exists_or_cleanup(self, invoice_external_id: str) -> dict:
             "status": "success",
             "action": "cleanup",
             "message": f"Invoice {invoice_external_id} cleaned up from Odoo",
-            "odoo_response": response,
         }
     except Exception as e:
-        logger.exception(
+        # Odoo's message can name the patient, so only the kind of error is logged
+        logger.error(
             "Failed to cleanup invoice %s from Odoo: %s",
             invoice_external_id,
-            str(e),
+            type(e).__name__,
         )
         # Re-raise to trigger Celery retry
         raise
