@@ -146,8 +146,6 @@ class OdooDeliveryOrderResource:
 
                 invoice_items.append(item)
 
-        logger.info("Delivery Order Items: %s", invoice_items)
-
         if not invoice_items:
             logger.info("No invoice items found for delivery order %s", delivery_order_id)
             return None
@@ -174,7 +172,7 @@ class OdooDeliveryOrderResource:
             ),
         ).model_dump()
 
-        logger.info("Odoo Delivery Order Data: %s", data)
+        logger.info("Sending delivery order to Odoo: %s", delivery_order_id)
 
         response = OdooConnector.call_api("api/account/move", data)
         grn_number = response.get("invoice", {}).get("grn_number")
@@ -205,5 +203,5 @@ class OdooDeliveryOrderResource:
 
     def _call_vendor_bill_api(self, action: str, delivery_order: DeliveryOrder, reason: str | None = None) -> None:
         data = VendorBillApiRequest(x_care_id=str(delivery_order.external_id), reason=reason).model_dump()
-        logger.info("Odoo Vendor Bill %s Data: %s", action, data)
+        logger.info("Sending vendor bill %s to Odoo: %s", action, delivery_order.external_id)
         OdooConnector.call_api(f"api/account/move/vendor-bill/{action}", data)

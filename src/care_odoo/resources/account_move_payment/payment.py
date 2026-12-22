@@ -152,6 +152,9 @@ class OdooPaymentResource:
             # Skip without creating payment in Odoo
             return None
 
+        if not payment.location:
+            raise ValidationError("Choose the billing counter where this payment was taken")
+
         # Prepare partner data
         partner_data = PartnerData(
             name=payment.account.patient.name,
@@ -188,7 +191,7 @@ class OdooPaymentResource:
             ),
         ).model_dump()
 
-        logger.info("Odoo Payment Data: %s", data)
+        logger.info("Sending payment to Odoo: %s", data["x_care_id"])
 
         response = OdooConnector.call_api("api/account/move/payment", data)
         return response["payment"]["id"]
@@ -214,7 +217,7 @@ class OdooPaymentResource:
             reason=payment.status,
         ).model_dump()
 
-        logger.info("Odoo Payment Cancel Data: %s", data)
+        logger.info("Sending payment cancellation to Odoo: %s", data["x_care_id"])
 
         response = OdooConnector.call_api("api/account/move/payment/cancel", data)
         return response["payment"]["id"]
@@ -281,7 +284,7 @@ class OdooPaymentResource:
             ),
         ).model_dump()
 
-        logger.info("Odoo Credit Payment Data: %s", data)
+        logger.info("Sending credit payment to Odoo: %s", data["x_care_id"])
 
         response = OdooConnector.call_api("api/account/move/payment", data)
         return response["payment"]["id"]

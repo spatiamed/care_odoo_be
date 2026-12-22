@@ -73,7 +73,7 @@ class OdooInvoiceResource:
         """
         invoice = Invoice.objects.select_related("facility", "patient").get(external_id=invoice_id)
         data = self.build_invoice_payload(invoice)
-        logger.info("Odoo Invoice Data: %s", data)
+        logger.info("Sending invoice to Odoo: %s", invoice.external_id)
 
         response = OdooConnector.call_api("api/account/move", data)
         invoice_number = response.get("invoice", {}).get("name")
@@ -264,6 +264,6 @@ class OdooInvoiceResource:
             reason=invoice.status,
         ).model_dump()
 
-        logger.info("Odoo Invoice Return Data: %s", data)
+        logger.info("Sending invoice return to Odoo: %s", data["x_care_id"])
         response = OdooConnector.call_api("api/account/move/return", data)
         return response["invoice"]["id"]

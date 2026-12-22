@@ -102,6 +102,8 @@ class CashSessionViewSet(EMRBaseViewSet):
             "external_user_id": str(user.external_id),
             "external_user_name": user.full_name,
             "counter_x_care_id": str(location.external_id),
+            # Lets Odoo register a counter that has not taken a payment yet
+            "counter_name": location.name,
             "opening_balance": request_data.opening_balance,
         }
 

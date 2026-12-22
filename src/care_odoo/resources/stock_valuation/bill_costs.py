@@ -109,8 +109,7 @@ def bill_lines_page(after_id):
     endpoint = f"api/account/move/vendor-bill/lines?{query}"
     for attempt in range(1, PAGE_ATTEMPTS):
         try:
-            # Pages are too large to log in full
-            return OdooConnector.call_api(endpoint, {}, "GET", log_response=False)
+            return OdooConnector.call_api(endpoint, {}, "GET")
         except ValidationError as error:  # how the connector reports every failure
             logger.warning(
                 "Reading posted bill lines after %s from Odoo failed (attempt %s of %s), asking again: %s",
@@ -120,7 +119,7 @@ def bill_lines_page(after_id):
                 error,
             )
             sleep(RETRY_PAUSE * attempt)
-    return OdooConnector.call_api(endpoint, {}, "GET", log_response=False)
+    return OdooConnector.call_api(endpoint, {}, "GET")
 
 
 def posted_bill_lines():

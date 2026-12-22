@@ -288,7 +288,6 @@ class FifoValuationTests(CareAPITestBase):
                 ("api/account/move/vendor-bill/lines?after_id=7&limit=2000", {}, "GET"),
             ],
         )
-        self.assertFalse(call_api.call_args.kwargs["log_response"])
         self.assertIn("1 receipt lines on posted Odoo bills: 1 costs set or changed, 0 taken off", output)
         self.assertNotIn("Skipped", output)
         self.assertNotIn("another quantity", output)
