@@ -1,5 +1,4 @@
 import base64
-import json
 import logging
 
 import requests
@@ -29,7 +28,7 @@ class OdooConnector:
         Args:
             endpoint: The API endpoint path (e.g. '/api/create_invoice')
             data: The data to send in the request body
-            log_response: False to leave out the response body, for responses too large to log
+            log_response: No effect: response bodies are never logged. Kept for existing callers
 
         Returns:
             dict: The JSON response from the API
@@ -59,35 +58,23 @@ class OdooConnector:
         # server reset the connection, so GETs send none.
         body = None if method.upper() == "GET" else data
 
-        # Log curl equivalent for debugging
-        try:
-            headers_str = " ".join([f"-H '{k}: {v}'" for k, v in headers.items()])
-            data_str = f"-d '{json.dumps(body)}'" if body else ""
-            curl_command = f"curl -X {method} {headers_str} {data_str} '{url}'"
-            logger.info("Equivalent curl command:\n%s", curl_command)
-        except Exception as e:
-            logger.info(e)
-
+        # Logs name the call and its outcome only: the headers hold the Odoo login, and bodies and Odoo's
+        # messages hold patient details.
         try:
             response = requests.request(method, url, headers=headers, json=body, timeout=30)
-            logger.info("Odoo API Response Status Code: %s", url)
-            logger.info("Odoo API Response Status: %s", response.status_code)
-            if log_response:
-                logger.info("Odoo API Raw Response: %s", response.text)
+            logger.info("Odoo API %s %s answered %s", method, endpoint, response.status_code)
 
             response_json = response.json()
-            if log_response:
-                logger.info("Odoo API Response JSON: %s", response_json)
 
             if not response.ok:
                 error_msg = response_json.get("message", str(response.reason))
-                logger.exception("Odoo API Response Error: %s", error_msg)
+                logger.error("Odoo API %s %s refused with %s", method, endpoint, response.status_code)
                 raise ValidationError(str(error_msg))
 
             return response_json
         except CONNECTION_ERRORS as e:
-            logger.exception("Odoo API Connection Error: %s", str(e))
+            logger.error("Odoo API %s %s connection failed: %s", method, endpoint, type(e).__name__)
             raise OdooConnectionError(str(e)) from e
         except requests.exceptions.RequestException as e:
-            logger.exception("Odoo API Resonse Processing Error: %s", str(e))
+            logger.error("Odoo API %s %s answer unreadable: %s", method, endpoint, type(e).__name__)
             raise ValidationError(str(e)) from e

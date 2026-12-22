@@ -68,14 +68,13 @@ def verify_payment_exists_or_cleanup(self, payment_external_id: str) -> dict:
             reason="Care transaction rollback cleanup",
         ).model_dump()
 
-        logger.info("Odoo Payment Cleanup Data: %s", data)
+        logger.info("Sending %s to Odoo: %s", "payment cleanup", payment_external_id)
 
         response = OdooConnector.call_api("api/account/move/payment/cancel", data)
 
         logger.info(
-            "Successfully cleaned up payment %s from Odoo. Response: %s",
+            "Successfully cleaned up payment %s from Odoo",
             payment_external_id,
-            response,
         )
 
         return {
@@ -153,14 +152,13 @@ def verify_invoice_exists_or_cleanup(self, invoice_external_id: str) -> dict:
             reason="Care transaction rollback cleanup",
         ).model_dump()
 
-        logger.info("Odoo Invoice Cleanup Data: %s", data)
+        logger.info("Sending %s to Odoo: %s", "invoice cleanup", invoice_external_id)
 
         response = OdooConnector.call_api("api/account/move/return", data)
 
         logger.info(
-            "Successfully cleaned up invoice %s from Odoo. Response: %s",
+            "Successfully cleaned up invoice %s from Odoo",
             invoice_external_id,
-            response,
         )
 
         return {
